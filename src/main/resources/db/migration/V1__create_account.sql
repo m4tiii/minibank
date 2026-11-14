@@ -1,7 +1,7 @@
 
 CREATE TABLE account(
                         id uuid PRIMARY KEY,
-                        currency char(3) NOT NULL,
+                        currency varchar(3) NOT NULL,
                         balance numeric(19,2) NOT NULL DEFAULT 0,
                         version bigint NOT NULL DEFAULT 0,
                         created_at timestamptz NOT NULL DEFAULT now(),
