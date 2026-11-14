@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: minibank
+      POSTGRES_PASSWORD: minibank
+      POSTGRES_USER: minibank
+    ports:
+      - "5440:5432"

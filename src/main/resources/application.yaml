@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: minibank
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
