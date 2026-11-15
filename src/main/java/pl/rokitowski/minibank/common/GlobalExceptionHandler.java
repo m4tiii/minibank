@@ -1,5 +1,6 @@
 package pl.rokitowski.minibank.common;
 
+import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -10,6 +11,8 @@ import pl.rokitowski.minibank.account.AccountNotFoundException;
 import pl.rokitowski.minibank.account.InsufficientFundsException;
 import pl.rokitowski.minibank.account.InvalidAmountException;
 import pl.rokitowski.minibank.account.InvalidCurrencyException;
+import pl.rokitowski.minibank.transfer.DifferentCurrencyException;
+import pl.rokitowski.minibank.transfer.SameAccountException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -49,6 +52,16 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(InsufficientFundsException.class)
   public ProblemDetail handleInsufficientBalance(InsufficientFundsException e) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+  }
+
+  @ExceptionHandler(SameAccountException.class)
+  public ProblemDetail handleSameAccount(SameAccountException e) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+  }
+
+  @ExceptionHandler(DifferentCurrencyException.class)
+  public ProblemDetail handleDifferentCurrency(DifferentCurrencyException e) {
     return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
   }
 }
