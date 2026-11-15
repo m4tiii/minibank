@@ -33,4 +33,11 @@ public class AccountService {
         return AccountResponse.from(account);
     }
 
+    @Transactional
+    public AccountResponse withdraw(UUID id, BigDecimal amount) {
+        Account account = accountRepository.findById(id).orElseThrow(() -> new AccountNotFoundException(id));
+        account.withdraw(amount);
+        return AccountResponse.from(account);
+    }
+
 }
