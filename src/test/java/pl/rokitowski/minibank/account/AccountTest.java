@@ -75,4 +75,48 @@ class AccountTest {
 
         assertThat(account.getBalance()).isEqualByComparingTo("100.55");
     }
+
+    @Test
+    void shouldWithdrawWithValidAmount(){
+        BigDecimal deposit = new BigDecimal("100.50");
+        BigDecimal withdraw = new BigDecimal("10.50");
+
+        account.deposit(deposit);
+        account.withdraw(withdraw);
+
+        assertThat(account.getBalance()).isEqualByComparingTo("90.00");
+    }
+
+    @Test
+    void shouldWithdrawWithBalanceAmount(){
+        BigDecimal deposit = new BigDecimal("100.50");
+        BigDecimal withdraw = new BigDecimal("100.50");
+
+        account.deposit(deposit);
+        account.withdraw(withdraw);
+
+        assertThat(account.getBalance()).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    void shouldThrowWithdrawWithInsufficientFundsAmount(){
+        BigDecimal deposit = new BigDecimal("100.50");
+        BigDecimal withdraw = new BigDecimal("100.51");
+
+        account.deposit(deposit);
+
+        assertThrows(InsufficientFundsException.class, () -> account.withdraw(withdraw));
+        assertThat(account.getBalance()).isEqualByComparingTo("100.50");
+    }
+
+    @Test
+    void shouldThrowWithdrawWithNullAmount(){
+        BigDecimal deposit = new BigDecimal("100.50");
+        BigDecimal withdraw = null;
+
+        account.deposit(deposit);
+
+        assertThrows(InvalidAmountException.class, () -> account.withdraw(withdraw));
+        assertThat(account.getBalance()).isEqualByComparingTo("100.50");
+    }
 }

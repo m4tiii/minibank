@@ -45,9 +45,21 @@ public class Account {
     }
 
     public void deposit(BigDecimal amount){
+        validateAmount(amount);
+        balance = balance.add(amount);
+    }
+
+    public void withdraw(BigDecimal amount){
+       validateAmount(amount);
+        if(balance.compareTo(amount) < 0){
+            throw new InsufficientFundsException(balance, amount);
+        }
+        balance = balance.subtract(amount);
+    }
+
+    private void validateAmount(BigDecimal amount){
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0 || amount.stripTrailingZeros().scale() > 2) {
             throw new InvalidAmountException(amount);
         }
-        balance = balance.add(amount);
     }
 }

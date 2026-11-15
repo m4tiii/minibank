@@ -7,6 +7,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pl.rokitowski.minibank.account.AccountNotFoundException;
+import pl.rokitowski.minibank.account.InsufficientFundsException;
 import pl.rokitowski.minibank.account.InvalidAmountException;
 import pl.rokitowski.minibank.account.InvalidCurrencyException;
 
@@ -44,5 +45,10 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(InvalidAmountException.class)
   public ProblemDetail handleInvalidAmount(InvalidAmountException e) {
     return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+  }
+
+  @ExceptionHandler(InsufficientFundsException.class)
+  public ProblemDetail handleInsufficientBalance(InsufficientFundsException e) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
   }
 }

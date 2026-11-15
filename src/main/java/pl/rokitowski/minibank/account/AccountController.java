@@ -33,4 +33,12 @@ public class AccountController {
     ) {
         return ResponseEntity.ok(accountService.deposit(id, depositRequest.amount()));
     }
+
+    @PostMapping("/{id}/withdrawals")
+    public ResponseEntity<AccountResponse> withdraw(
+            @PathVariable UUID id,
+            @RequestBody @Valid DepositRequest withdrawRequest
+    ) {
+        return ResponseEntity.ok(accountService.withdraw(id, withdrawRequest.amount()));
+    }
 }
