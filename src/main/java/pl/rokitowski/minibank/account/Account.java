@@ -43,4 +43,11 @@ public class Account {
         this.balance =  BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN);
         this.createdAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
     }
+
+    public void deposit(BigDecimal amount){
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0 || amount.stripTrailingZeros().scale() > 2) {
+            throw new InvalidAmountException(amount);
+        }
+        balance = balance.add(amount);
+    }
 }
