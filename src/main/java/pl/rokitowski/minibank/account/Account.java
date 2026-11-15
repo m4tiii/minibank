@@ -35,7 +35,11 @@ public class Account {
     private BigDecimal balance;
 
     public Account(String currency) {
-        this.currency = Currency.getInstance(currency).getCurrencyCode();
+        try {
+            this.currency = Currency.getInstance(currency).getCurrencyCode();
+        } catch (IllegalArgumentException e) {
+            throw new InvalidCurrencyException(currency);
+        }
         this.balance =  BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN);
         this.createdAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
     }
