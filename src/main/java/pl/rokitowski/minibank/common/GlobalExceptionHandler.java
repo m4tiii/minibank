@@ -2,10 +2,15 @@ package pl.rokitowski.minibank.common;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pl.rokitowski.minibank.account.AccountNotFoundException;
 import pl.rokitowski.minibank.account.InvalidCurrencyException;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -18,5 +23,20 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(InvalidCurrencyException.class)
     public ProblemDetail invalidCurrencyException(InvalidCurrencyException e) {
       return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+  }
+
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ProblemDetail handleValidationException(MethodArgumentNotValidException e) {
+    Map<String, String> errors = new HashMap<>();
+
+    for (FieldError fieldError : e.getBindingResult().getFieldErrors()) {
+      errors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
+    }
+
+    ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Validation Failed");
+
+    problem.setProperty("errors", errors);
+
+    return problem;
   }
 }
