@@ -25,4 +25,12 @@ public class AccountController {
     public ResponseEntity<AccountResponse> getAccountById(@PathVariable UUID id) {
         return ResponseEntity.ok(accountService.getAccountById(id));
     }
+
+    @PostMapping("/{id}/deposits")
+    public ResponseEntity<AccountResponse> deposit(
+            @PathVariable UUID id,
+            @RequestBody @Valid DepositRequest depositRequest
+    ) {
+        return ResponseEntity.ok(accountService.deposit(id, depositRequest.amount()));
+    }
 }

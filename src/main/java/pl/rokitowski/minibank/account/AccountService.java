@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Service
@@ -23,6 +24,13 @@ public class AccountService {
     public AccountResponse getAccountById(UUID id) {
         Account foundAccount = accountRepository.findById(id).orElseThrow(() -> new AccountNotFoundException(id));
         return AccountResponse.from(foundAccount);
+    }
+
+    @Transactional
+    public AccountResponse deposit(UUID id, BigDecimal deposit) {
+        Account account = accountRepository.findById(id).orElseThrow(() -> new AccountNotFoundException(id));
+        account.deposit(deposit);
+        return AccountResponse.from(account);
     }
 
 }
