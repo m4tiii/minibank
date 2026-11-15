@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.UUID;
 
 @RestController
@@ -16,7 +17,8 @@ public class AccountController {
 
     @PostMapping
     public ResponseEntity<AccountResponse> createAccount(@RequestBody @Valid CreateAccountRequest createAccountRequest) {
-        return ResponseEntity.ok(accountService.createAccount(createAccountRequest));
+        AccountResponse account = accountService.createAccount(createAccountRequest);
+        return ResponseEntity.created(URI.create("/accounts/" + account.id())).body(account);
     }
 
     @GetMapping("/{id}")
