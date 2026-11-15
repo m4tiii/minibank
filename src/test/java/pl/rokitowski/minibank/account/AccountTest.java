@@ -10,7 +10,7 @@ class AccountTest {
 
     @Test
     void rejectsUnknownCurrency(){
-        assertThrows(IllegalArgumentException.class, () -> new Account("XYZ"));
+        assertThrows(InvalidCurrencyException.class, () -> new Account("XYZ"));
     }
 
     @Test

@@ -6,7 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Currency;
 import java.util.UUID;
 
@@ -33,8 +35,12 @@ public class Account {
     private BigDecimal balance;
 
     public Account(String currency) {
-        this.currency = Currency.getInstance(currency).getCurrencyCode();
-        this.balance =  BigDecimal.ZERO;
-        createdAt = Instant.now();
+        try {
+            this.currency = Currency.getInstance(currency).getCurrencyCode();
+        } catch (IllegalArgumentException e) {
+            throw new InvalidCurrencyException(currency);
+        }
+        this.balance =  BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN);
+        this.createdAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
     }
 }
