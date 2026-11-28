@@ -1,5 +1,6 @@
 package pl.rokitowski.minibank.transfer;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -7,7 +8,6 @@ import org.springframework.context.annotation.Import;
 import pl.rokitowski.minibank.TestcontainersConfiguration;
 import pl.rokitowski.minibank.account.Account;
 import pl.rokitowski.minibank.account.AccountRepository;
-import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.util.concurrent.CountDownLatch;
@@ -16,15 +16,27 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 public class TransferConcurrencyTest {
 
     @Autowired
-    TransferService transferService;
-
+    private AccountRepository accountRepository;
     @Autowired
-    AccountRepository accountRepository;
+    private LedgerEntryRepository ledgerEntryRepository;
+    @Autowired
+    private TransferRepository transferRepository;
+    @Autowired
+    private TransferService transferService;
+
+    @BeforeEach
+    void setup() {
+        ledgerEntryRepository.deleteAll();
+        transferRepository.deleteAll();
+        accountRepository.deleteAll();
+    }
 
     @Test
     void onlyOneOfTwoConcurrentTransfersSucceeds() throws Exception {
@@ -51,7 +63,7 @@ public class TransferConcurrencyTest {
                 try {
                     transferService.transfer(request);
                     successes.incrementAndGet();
-                }catch (RuntimeException e){
+                } catch (RuntimeException e) {
                     failures.incrementAndGet();
                 }
                 return null;
@@ -67,7 +79,11 @@ public class TransferConcurrencyTest {
         Account reloaded = accountRepository.findById(from.getId()).orElseThrow();
         assertThat(successes.get()).isEqualTo(1);
         assertThat(failures.get()).isEqualTo(1);
-        assertThat(reloaded.getBalance()).isEqualByComparingTo("30.00");        
+        assertThat(reloaded.getBalance()).isEqualByComparingTo("30.00");
+        assertThat(reloaded.getBalance()).isEqualByComparingTo("70.00");
+        assertThat(transferRepository.count()).isEqualTo(1);
+        assertThat(ledgerEntryRepository.count()).isEqualTo(2);
+
 
     }
 }
