@@ -4,9 +4,12 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import pl.rokitowski.minibank.account.InvalidAmountException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -34,11 +37,21 @@ public class LedgerEntry {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    public LedgerEntry(UUID accountId, UUID transferId, BigDecimal amount, LedgerDirection direction){
+    public LedgerEntry(UUID accountId, UUID transferId, BigDecimal amount, LedgerDirection direction) {
+        Objects.requireNonNull(accountId);
         this.accountId = accountId;
+
+        Objects.requireNonNull(transferId);
         this.transferId = transferId;
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) < 1 || amount.stripTrailingZeros().scale() > 2) {
+            throw new InvalidAmountException(amount);
+        }
         this.amount = amount;
+
+        Objects.requireNonNull(direction);
         this.direction = direction;
-        this.createdAt = Instant.now();
+
+        this.createdAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
     }
 }
