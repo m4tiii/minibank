@@ -77,7 +77,7 @@ public class TransferConcurrencyTest {
 
         //Assert
         Account fromReloaded = accountRepository.findById(from.getId()).orElseThrow();
-        Account toReloaded = accountRepository.findById(from.getId()).orElseThrow();
+        Account toReloaded = accountRepository.findById(to.getId()).orElseThrow();
         assertThat(successes.get()).isEqualTo(1);
         assertThat(failures.get()).isEqualTo(1);
         assertThat(fromReloaded.getBalance()).isEqualByComparingTo("30.00");
