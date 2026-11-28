@@ -76,11 +76,12 @@ public class TransferConcurrencyTest {
         assertThat(executor.awaitTermination(10, TimeUnit.SECONDS)).isTrue();
 
         //Assert
-        Account reloaded = accountRepository.findById(from.getId()).orElseThrow();
+        Account fromReloaded = accountRepository.findById(from.getId()).orElseThrow();
+        Account toReloaded = accountRepository.findById(from.getId()).orElseThrow();
         assertThat(successes.get()).isEqualTo(1);
         assertThat(failures.get()).isEqualTo(1);
-        assertThat(reloaded.getBalance()).isEqualByComparingTo("30.00");
-        assertThat(reloaded.getBalance()).isEqualByComparingTo("70.00");
+        assertThat(fromReloaded.getBalance()).isEqualByComparingTo("30.00");
+        assertThat(toReloaded.getBalance()).isEqualByComparingTo("70.00");
         assertThat(transferRepository.count()).isEqualTo(1);
         assertThat(ledgerEntryRepository.count()).isEqualTo(2);
 
