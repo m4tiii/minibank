@@ -1,8 +1,8 @@
 package pl.rokitowski.minibank.common;
 
-import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -63,5 +63,10 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(DifferentCurrencyException.class)
   public ProblemDetail handleDifferentCurrency(DifferentCurrencyException e) {
     return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+  }
+
+  @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+  public ProblemDetail handleConcurrentModification(ObjectOptimisticLockingFailureException e) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "This account was modified by another operation. Please try again.");
   }
 }
