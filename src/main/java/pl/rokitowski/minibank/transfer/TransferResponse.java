@@ -6,6 +6,7 @@ import java.util.UUID;
 public record TransferResponse(UUID fromAccountId,
                                UUID toAccountId,
                                BigDecimal amount,
-                               String currency
+                               String currency,
+                               UUID transferId
 ) {
 }

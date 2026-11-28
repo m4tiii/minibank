@@ -36,6 +36,6 @@ public class TransferService {
         ledgerEntryRepository.save(new LedgerEntry(fromAccount.getId(), transferEntity.getId(), transferRequest.amount(), LedgerDirection.DEBIT));
         ledgerEntryRepository.save(new LedgerEntry(toAccount.getId(), transferEntity.getId(), transferRequest.amount(), LedgerDirection.CREDIT));
 
-        return new TransferResponse(fromAccount.getId(), toAccount.getId(), transferRequest.amount(), fromAccount.getCurrency());
+        return new TransferResponse(fromAccount.getId(), toAccount.getId(), transferRequest.amount(), fromAccount.getCurrency(), transferEntity.getId());
     }
 }
