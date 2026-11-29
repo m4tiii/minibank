@@ -12,6 +12,7 @@ import pl.rokitowski.minibank.account.InsufficientFundsException;
 import pl.rokitowski.minibank.account.InvalidAmountException;
 import pl.rokitowski.minibank.account.InvalidCurrencyException;
 import pl.rokitowski.minibank.transfer.DifferentCurrencyException;
+import pl.rokitowski.minibank.transfer.ExistingIdempotencyKeyException;
 import pl.rokitowski.minibank.transfer.SameAccountException;
 
 import java.util.HashMap;
@@ -68,5 +69,10 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
   public ProblemDetail handleConcurrentModification(ObjectOptimisticLockingFailureException e) {
     return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "This account was modified by another operation. Please try again.");
+  }
+
+  @ExceptionHandler(ExistingIdempotencyKeyException.class)
+  public ProblemDetail handleExistingIdempotencyKey(ExistingIdempotencyKeyException e){
+    return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
   }
 }
