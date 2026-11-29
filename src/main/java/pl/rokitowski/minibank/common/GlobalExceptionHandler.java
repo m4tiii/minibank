@@ -1,5 +1,6 @@
 package pl.rokitowski.minibank.common;
 
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -74,5 +75,10 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(ExistingIdempotencyKeyException.class)
   public ProblemDetail handleExistingIdempotencyKey(ExistingIdempotencyKeyException e){
     return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+  }
+
+  @ExceptionHandler(PessimisticLockingFailureException.class)
+  public ProblemDetail handleLockTimeout(PessimisticLockingFailureException e){
+    return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "The account is busy. Please try again");
   }
 }

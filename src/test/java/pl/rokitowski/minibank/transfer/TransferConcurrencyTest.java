@@ -55,7 +55,7 @@ public class TransferConcurrencyTest {
         CountDownLatch ready = new CountDownLatch(threads);
         CountDownLatch start = new CountDownLatch(1);
         AtomicInteger successes = new AtomicInteger();
-        AtomicInteger failures = new AtomicInteger();
+        ConcurrentLinkedQueue<RuntimeException> failures = new ConcurrentLinkedQueue<>();
 
         // Act
         for (int i = 0; i < threads; i++) {
@@ -66,7 +66,7 @@ public class TransferConcurrencyTest {
                     transferService.transfer(request, UUID.randomUUID());
                     successes.incrementAndGet();
                 } catch (RuntimeException e) {
-                    failures.incrementAndGet();
+                    failures.add(e);
                 }
                 return null;
             });
@@ -81,7 +81,7 @@ public class TransferConcurrencyTest {
         Account fromReloaded = accountRepository.findById(from.getId()).orElseThrow();
         Account toReloaded = accountRepository.findById(to.getId()).orElseThrow();
         assertThat(successes.get()).isEqualTo(1);
-        assertThat(failures.get()).isEqualTo(1);
+        assertThat(failures).singleElement().isInstanceOf(InsufficientFundsException.class);
         assertThat(fromReloaded.getBalance()).isEqualByComparingTo("30.00");
         assertThat(toReloaded.getBalance()).isEqualByComparingTo("70.00");
         assertThat(transferRepository.count()).isEqualTo(1);
@@ -89,7 +89,7 @@ public class TransferConcurrencyTest {
 
     }
 
-    @RepeatedTest(10)
+    @RepeatedTest(100)
     void idempotencyTest() throws Exception {
         // Arrange
         Account from = new Account("PLN");
@@ -132,16 +132,62 @@ public class TransferConcurrencyTest {
         assertThat(successes).isNotEmpty();
         assertThat(successes).extracting(TransferResponse::transferId).containsOnly(successes.peek().transferId());
         assertThat(successes.size() + failures.size()).isEqualTo(threads);
-        assertThat(failures).allSatisfy(e -> assertThat(e).isInstanceOfAny(
-                DataIntegrityViolationException.class,
-                ObjectOptimisticLockingFailureException.class,
-                InsufficientFundsException.class
-        ));
+        assertThat(failures).hasSize(0);
 
         assertThat(fromReloaded.getBalance()).isEqualByComparingTo("30.00");
         assertThat(toReloaded.getBalance()).isEqualByComparingTo("70.00");
         assertThat(transferRepository.count()).isEqualTo(1);
         assertThat(ledgerEntryRepository.count()).isEqualTo(2);
+
+    }
+
+
+    @Test
+    void allOfTwoConcurrentTransfersSucceeds() throws Exception {
+        // Arrange
+        Account from = new Account("PLN");
+        from.deposit(new BigDecimal("200.00"));
+        from = accountRepository.save(from);
+        Account to = accountRepository.save(new Account("PLN"));
+
+        TransferRequest request = new TransferRequest(from.getId(), to.getId(), new BigDecimal("70.00"));
+
+        int threads = 2;
+        ExecutorService executor = Executors.newFixedThreadPool(threads);
+        CountDownLatch ready = new CountDownLatch(threads);
+        CountDownLatch start = new CountDownLatch(1);
+        AtomicInteger successes = new AtomicInteger();
+        AtomicInteger failures = new AtomicInteger();
+
+        // Act
+        for (int i = 0; i < threads; i++) {
+            executor.submit(() -> {
+                ready.countDown();
+                start.await();
+                try {
+                    transferService.transfer(request, UUID.randomUUID());
+                    successes.incrementAndGet();
+                } catch (RuntimeException e) {
+                    failures.incrementAndGet();
+                }
+                return null;
+            });
+        }
+
+        ready.await();
+        start.countDown();
+        executor.shutdown();
+        assertThat(executor.awaitTermination(10, TimeUnit.SECONDS)).isTrue();
+
+        //Assert
+        Account fromReloaded = accountRepository.findById(from.getId()).orElseThrow();
+        Account toReloaded = accountRepository.findById(to.getId()).orElseThrow();
+        assertThat(successes.get()).isEqualTo(2);
+        assertThat(failures.get()).isEqualTo(0);
+        assertThat(fromReloaded.getBalance()).isEqualByComparingTo("60.00");
+        assertThat(toReloaded.getBalance()).isEqualByComparingTo("140.00");
+        assertThat(transferRepository.count()).isEqualTo(2L);
+        assertThat(ledgerEntryRepository.count()).isEqualTo(4L);
 
     }
 }
