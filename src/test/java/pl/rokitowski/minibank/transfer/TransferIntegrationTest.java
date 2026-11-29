@@ -13,6 +13,7 @@ import pl.rokitowski.minibank.account.InsufficientFundsException;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -53,7 +54,7 @@ public class TransferIntegrationTest {
 
         //Act
         TransferRequest transferRequest = new TransferRequest(from.getId(), to.getId(), amount);
-        TransferResponse transferResponse = transferService.transfer(transferRequest);
+        TransferResponse transferResponse = transferService.transfer(transferRequest, UUID.randomUUID());
 
         //Assert
         Account fromReloaded = accountRepository.findById(from.getId()).orElseThrow();
@@ -97,7 +98,7 @@ public class TransferIntegrationTest {
 
         //Act & assert
         TransferRequest transferRequest = new TransferRequest(from.getId(), to.getId(), amount);
-        assertThrows(InsufficientFundsException.class, () -> transferService.transfer(transferRequest));
+        assertThrows(InsufficientFundsException.class, () -> transferService.transfer(transferRequest, UUID.randomUUID()));
 
 
         Account fromReloaded = accountRepository.findById(from.getId()).orElseThrow();
@@ -126,7 +127,7 @@ public class TransferIntegrationTest {
         TransferRequest transferRequest = new TransferRequest(from.getId(), to.getId(), amount);
         doThrow(new RuntimeException("boom")).when(ledgerEntryRepository).save(any(LedgerEntry.class));
 
-        assertThatThrownBy(() -> transferService.transfer(transferRequest))
+        assertThatThrownBy(() -> transferService.transfer(transferRequest, UUID.randomUUID()))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("boom");
 
