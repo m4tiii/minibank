@@ -41,7 +41,10 @@ public class Transfer {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    public Transfer(UUID fromAccountId, UUID toAccountId, BigDecimal amount, String currency, String status) {
+    @Column(name="idempotency_key", updatable = false)
+    private UUID idempotencyKey;
+
+    public Transfer(UUID fromAccountId, UUID toAccountId, BigDecimal amount, String currency, String status, UUID idempotencyKey) {
 
         Objects.requireNonNull(fromAccountId);
         Objects.requireNonNull(toAccountId);
@@ -65,5 +68,8 @@ public class Transfer {
         this.status = status;
 
         this.createdAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+
+        Objects.requireNonNull(idempotencyKey);
+        this.idempotencyKey = idempotencyKey;
     }
 }
