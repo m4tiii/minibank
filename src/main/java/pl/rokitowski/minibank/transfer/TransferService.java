@@ -19,18 +19,18 @@ public class TransferService {
     private final TransferRepository transferRepository;
     private final LedgerEntryRepository ledgerEntryRepository;
 
-    @Transactional
+    @Transactional(timeout = 3)
     public TransferResponse transfer(TransferRequest transferRequest, UUID idempotencyKey) {
-
-        TransferResponse t = getTransferResponse(transferRequest, idempotencyKey);
-        if (t != null) return t;
 
         if (transferRequest.fromAccountId().equals(transferRequest.toAccountId())) {
             throw new SameAccountException(transferRequest.fromAccountId(), transferRequest.toAccountId());
         }
 
-        Account fromAccount = accountRepository.findById(transferRequest.fromAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.fromAccountId()));
-        Account toAccount = accountRepository.findById(transferRequest.toAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.toAccountId()));
+        Account fromAccount = accountRepository.findAccountById(transferRequest.fromAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.fromAccountId()));
+        Account toAccount = accountRepository.findAccountById(transferRequest.toAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.toAccountId()));
+
+        TransferResponse t = getTransferResponse(transferRequest, idempotencyKey);
+        if (t != null) return t;
 
         if (!fromAccount.getCurrency().equals(toAccount.getCurrency())) {
             throw new DifferentCurrencyException(fromAccount.getCurrency(), toAccount.getCurrency());
