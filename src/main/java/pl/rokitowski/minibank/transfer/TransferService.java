@@ -25,9 +25,16 @@ public class TransferService {
         if (transferRequest.fromAccountId().equals(transferRequest.toAccountId())) {
             throw new SameAccountException(transferRequest.fromAccountId(), transferRequest.toAccountId());
         }
+        Account fromAccount;
+        Account toAccount;
 
-        Account fromAccount = accountRepository.findAccountById(transferRequest.fromAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.fromAccountId()));
-        Account toAccount = accountRepository.findAccountById(transferRequest.toAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.toAccountId()));
+        if(transferRequest.fromAccountId().compareTo(transferRequest.toAccountId()) > 0){
+            toAccount = accountRepository.findAccountById(transferRequest.toAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.toAccountId()));
+            fromAccount = accountRepository.findAccountById(transferRequest.fromAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.fromAccountId()));
+        }else{
+            fromAccount = accountRepository.findAccountById(transferRequest.fromAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.fromAccountId()));
+            toAccount = accountRepository.findAccountById(transferRequest.toAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.toAccountId()));
+        }
 
         TransferResponse t = getTransferResponse(transferRequest, idempotencyKey);
         if (t != null) return t;
