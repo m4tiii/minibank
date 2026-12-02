@@ -7,4 +7,6 @@ import java.util.UUID;
 
 public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, UUID> {
     List<LedgerEntry> findAllByTransferId(UUID transferId);
+
+    List<LedgerEntry> findAllByAccountId(UUID accountId);
 }

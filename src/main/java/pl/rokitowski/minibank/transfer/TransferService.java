@@ -19,7 +19,7 @@ public class TransferService {
     private final TransferRepository transferRepository;
     private final LedgerEntryRepository ledgerEntryRepository;
 
-    @Transactional(timeout = 3)
+    @Transactional
     public TransferResponse transfer(TransferRequest transferRequest, UUID idempotencyKey) {
 
         if (transferRequest.fromAccountId().equals(transferRequest.toAccountId())) {
