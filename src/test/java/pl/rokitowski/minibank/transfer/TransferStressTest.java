@@ -68,7 +68,7 @@ public class TransferStressTest {
         for (int i = 0; i < threads; i++) {
 
             UUID first = accounts.get(random.nextInt(5)).getId();
-            UUID second = null;
+            UUID second;
 
             do{
                 second = accounts.get(random.nextInt(5)).getId();
