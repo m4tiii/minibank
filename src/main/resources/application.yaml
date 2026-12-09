@@ -1,8 +1,12 @@
 spring:
   application:
     name: minibank
+  datasource:
+    url: jdbc:postgresql://localhost:5440/minibank
+    username: minibank
+    password: minibank
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
-
+    show-sql: true

@@ -20,6 +20,8 @@ public class TransferController {
             @RequestHeader("Idempotency-Key") UUID idempotencyKey
     ){
         TransferResponse response = transferService.transfer(transferRequest, idempotencyKey);
-        return ResponseEntity.created(URI.create("/transfers/" + response.transferId())).body(response);
+        return ResponseEntity.created(
+                URI.create("/transfers/" + response.transferId())
+        ).body(response);
     }
 }
