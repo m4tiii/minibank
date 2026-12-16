@@ -1,14 +1,10 @@
 package pl.rokitowski.minibank.transfer;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
-import pl.rokitowski.minibank.TestcontainersConfiguration;
+import pl.rokitowski.minibank.BaseIntegrationTest;
 import pl.rokitowski.minibank.account.Account;
-import pl.rokitowski.minibank.account.AccountRepository;
 import pl.rokitowski.minibank.account.InsufficientFundsException;
 
 import java.math.BigDecimal;
@@ -17,34 +13,18 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static pl.rokitowski.minibank.AccountBuilder.anAccount;
 
-@SpringBootTest
-@Import(TestcontainersConfiguration.class)
-public class TransferConcurrencyTest {
+public class TransferConcurrencyTest extends BaseIntegrationTest {
 
-    @Autowired
-    private AccountRepository accountRepository;
-    @Autowired
-    private LedgerEntryRepository ledgerEntryRepository;
-    @Autowired
-    private TransferRepository transferRepository;
     @Autowired
     private TransferService transferService;
-
-    @BeforeEach
-    void setup() {
-        ledgerEntryRepository.deleteAll();
-        transferRepository.deleteAll();
-        accountRepository.deleteAll();
-    }
 
     @Test
     void onlyOneOfTwoConcurrentTransfersSucceeds() throws Exception {
         // Arrange
-        Account from = new Account("PLN");
-        from.deposit(new BigDecimal("100.00"));
-        from = accountRepository.save(from);
-        Account to = accountRepository.save(new Account("PLN"));
+        Account from = save(anAccount().withBalance("100.00"));
+        Account to = save(anAccount());
 
         TransferRequest request = new TransferRequest(from.getId(), to.getId(), new BigDecimal("70.00"));
 
@@ -90,10 +70,8 @@ public class TransferConcurrencyTest {
     @RepeatedTest(100)
     void idempotencyTest() throws Exception {
         // Arrange
-        Account from = new Account("PLN");
-        from.deposit(new BigDecimal("100.00"));
-        from = accountRepository.save(from);
-        Account to = accountRepository.save(new Account("PLN"));
+        Account from = save(anAccount().withBalance("100.00"));
+        Account to = save(anAccount());
 
         TransferRequest request = new TransferRequest(from.getId(), to.getId(), new BigDecimal("70.00"));
         UUID key = UUID.randomUUID();
@@ -143,10 +121,8 @@ public class TransferConcurrencyTest {
     @Test
     void allOfTwoConcurrentTransfersSucceeds() throws Exception {
         // Arrange
-        Account from = new Account("PLN");
-        from.deposit(new BigDecimal("200.00"));
-        from = accountRepository.save(from);
-        Account to = accountRepository.save(new Account("PLN"));
+        Account from = save(anAccount().withBalance("200.00"));
+        Account to = save(anAccount());
 
         TransferRequest request = new TransferRequest(from.getId(), to.getId(), new BigDecimal("70.00"));
 
@@ -193,12 +169,8 @@ public class TransferConcurrencyTest {
     @RepeatedTest(100)
     void twoWayConcurrentAccountsTransferShouldSuccess() throws Exception {
         // Arrange
-        Account from = new Account("PLN");
-        from.deposit(new BigDecimal("200.00"));
-        from = accountRepository.save(from);
-        Account to = new Account("PLN");
-        to.deposit(new BigDecimal("100"));
-        to = accountRepository.save(to);
+        Account from = save(anAccount().withBalance("200.00"));
+        Account to = save(anAccount().withBalance("100"));
 
         TransferRequest request = new TransferRequest(from.getId(), to.getId(), new BigDecimal("70.00"));
         TransferRequest request2 = new TransferRequest(to.getId(), from.getId(), new BigDecimal("70.00"));
