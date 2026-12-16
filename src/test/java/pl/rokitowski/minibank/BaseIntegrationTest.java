@@ -9,6 +9,7 @@ import pl.rokitowski.minibank.account.Account;
 import pl.rokitowski.minibank.account.AccountRepository;
 import pl.rokitowski.minibank.transfer.LedgerEntryRepository;
 import pl.rokitowski.minibank.transfer.TransferRepository;
+import pl.rokitowski.minibank.user.UserRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -24,11 +25,15 @@ public abstract class BaseIntegrationTest {
     @Autowired
     protected LedgerEntryRepository ledgerEntryRepository;
 
+    @Autowired
+    protected UserRepository userRepository;
+
     @BeforeEach
     void cleanDatabase() {
         ledgerEntryRepository.deleteAll();
         transferRepository.deleteAll();
         accountRepository.deleteAll();
+        userRepository.deleteAll();
     }
 
     protected Account save(AccountBuilder builder) {

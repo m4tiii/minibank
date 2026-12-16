@@ -100,7 +100,7 @@ class TransferControllerTest extends BaseIntegrationTest {
     }
 
     @Test
-    void shouldReturn422WhenIdempotencyKeyInDBAndContentIsDifferent() throws Exception{
+    void shouldReturn422WhenIdempotencyKeyInDBAndContentIsDifferent() throws Exception {
         Account from = save(anAccount().withBalance("1000"));
         Account to = save(anAccount());
 
@@ -147,7 +147,7 @@ class TransferControllerTest extends BaseIntegrationTest {
     }
 
     @Test
-    void shouldReturnSameTransferWhenIdempotencyKeyInDBAndContentIsSame() throws Exception{
+    void shouldReturnSameTransferWhenIdempotencyKeyInDBAndContentIsSame() throws Exception {
         Account from = save(anAccount().withBalance("1000"));
         Account to = save(anAccount());
 
