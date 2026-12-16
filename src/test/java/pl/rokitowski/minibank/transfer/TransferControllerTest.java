@@ -1,50 +1,26 @@
 package pl.rokitowski.minibank.transfer;
 
 import com.jayway.jsonpath.JsonPath;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import pl.rokitowski.minibank.TestcontainersConfiguration;
+import pl.rokitowski.minibank.BaseIntegrationTest;
 import pl.rokitowski.minibank.account.Account;
-import pl.rokitowski.minibank.account.AccountRepository;
-import pl.rokitowski.minibank.account.AccountService;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static pl.rokitowski.minibank.AccountBuilder.anAccount;
 
 
-@SpringBootTest
-@Import(TestcontainersConfiguration.class)
-@AutoConfigureMockMvc
-class TransferControllerTest {
+class TransferControllerTest extends BaseIntegrationTest {
 
     @Autowired
     MockMvc mockMvc;
-    @Autowired
-    private AccountRepository accountRepository;
-    @Autowired
-    private AccountService accountService;
-    @Autowired
-    private TransferRepository transferRepository;
-    @Autowired
-    private LedgerEntryRepository ledgerEntryRepository;
-
-    @BeforeEach
-    void setUp(){
-        ledgerEntryRepository.deleteAll();
-        transferRepository.deleteAll();
-        accountRepository.deleteAll();
-    }
 
     @Test
     void shouldReturn400WhenIdempotencyKeyHeaderIsMissing() throws Exception {
@@ -99,11 +75,8 @@ class TransferControllerTest {
     @Test
     void shouldReturn201WhenValid() throws Exception {
 
-        Account from = new Account("PLN");
-        Account to = new Account("PLN");
-        accountRepository.save(from);
-        accountRepository.save(to);
-        accountService.deposit(from.getId(), new BigDecimal("1000"));
+        Account from = save(anAccount().withBalance("1000"));
+        Account to = save(anAccount());
 
 
         String body = """
@@ -128,11 +101,8 @@ class TransferControllerTest {
 
     @Test
     void shouldReturn422WhenIdempotencyKeyInDBAndContentIsDifferent() throws Exception{
-        Account from = new Account("PLN");
-        Account to = new Account("PLN");
-        accountRepository.save(from);
-        accountRepository.save(to);
-        accountService.deposit(from.getId(), new BigDecimal("1000"));
+        Account from = save(anAccount().withBalance("1000"));
+        Account to = save(anAccount());
 
         UUID key = UUID.randomUUID();
 
@@ -178,11 +148,8 @@ class TransferControllerTest {
 
     @Test
     void shouldReturnSameTransferWhenIdempotencyKeyInDBAndContentIsSame() throws Exception{
-        Account from = new Account("PLN");
-        Account to = new Account("PLN");
-        accountRepository.save(from);
-        accountRepository.save(to);
-        accountService.deposit(from.getId(), new BigDecimal("1000"));
+        Account from = save(anAccount().withBalance("1000"));
+        Account to = save(anAccount());
 
         UUID key = UUID.randomUUID();
 

@@ -1,15 +1,11 @@
 package pl.rokitowski.minibank.transfer;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.PessimisticLockingFailureException;
-import pl.rokitowski.minibank.TestcontainersConfiguration;
+import pl.rokitowski.minibank.BaseIntegrationTest;
 import pl.rokitowski.minibank.account.Account;
-import pl.rokitowski.minibank.account.AccountRepository;
 import pl.rokitowski.minibank.account.InsufficientFundsException;
 
 import java.math.BigDecimal;
@@ -18,25 +14,11 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static pl.rokitowski.minibank.AccountBuilder.anAccount;
 
-@SpringBootTest
-@Import({TestcontainersConfiguration.class})
-public class TransferStressTest {
-    @Autowired
-    AccountRepository accountRepository;
+public class TransferStressTest extends BaseIntegrationTest {
     @Autowired
     TransferService transferService;
-    @Autowired
-    TransferRepository transferRepository;
-    @Autowired
-    LedgerEntryRepository ledgerEntryRepository;
-
-    @BeforeEach
-    void setUp(){
-        ledgerEntryRepository.deleteAll();
-        transferRepository.deleteAll();
-        accountRepository.deleteAll();
-    }
 
     @RepeatedTest(100)
     void stressTest() throws Exception {
@@ -44,17 +26,13 @@ public class TransferStressTest {
         //Arrange
         long seed = System.nanoTime();
         Random random = new Random(seed);
-        List<Account> accounts = Arrays.asList(
-                new Account("PLN"),
-                new Account("PLN"),
-                new Account("PLN"),
-                new Account("PLN"),
-                new Account("PLN")
-        );
-        for (Account account : accounts) {
-            account.deposit(new BigDecimal("200"));
-        }
-        accounts = accountRepository.saveAll(accounts);
+        List<Account> accounts = accountRepository.saveAll(List.of(
+                anAccount().withBalance("200").build(),
+                anAccount().withBalance("200").build(),
+                anAccount().withBalance("200").build(),
+                anAccount().withBalance("200").build(),
+                anAccount().withBalance("200").build()
+        ));
 
         long t0 = System.nanoTime();
         int threads = 50;
