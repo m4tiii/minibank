@@ -34,6 +34,9 @@ public class Account {
     @Column(name = "balance", nullable = false, precision = 19, scale = 2)
     private BigDecimal balance;
 
+    @Column(name = "owner_id")
+    private UUID ownerId;
+
     public Account(String currency) {
         try {
             this.currency = Currency.getInstance(currency).getCurrencyCode();
