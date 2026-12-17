@@ -37,32 +37,37 @@ public class Account {
     @Column(name = "owner_id")
     private UUID ownerId;
 
-    public Account(String currency) {
+    public Account(String currency, UUID ownerId) {
         try {
             this.currency = Currency.getInstance(currency).getCurrencyCode();
         } catch (IllegalArgumentException e) {
             throw new InvalidCurrencyException(currency);
         }
-        this.balance =  BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN);
+        this.balance = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN);
         this.createdAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        this.ownerId = ownerId;
     }
 
-    public void deposit(BigDecimal amount){
+    public void deposit(BigDecimal amount) {
         validateAmount(amount);
         balance = balance.add(amount);
     }
 
-    public void withdraw(BigDecimal amount){
-       validateAmount(amount);
-        if(balance.compareTo(amount) < 0){
+    public void withdraw(BigDecimal amount) {
+        validateAmount(amount);
+        if (balance.compareTo(amount) < 0) {
             throw new InsufficientFundsException(balance, amount);
         }
         balance = balance.subtract(amount);
     }
 
-    private void validateAmount(BigDecimal amount){
+    private void validateAmount(BigDecimal amount) {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0 || amount.stripTrailingZeros().scale() > 2) {
             throw new InvalidAmountException(amount);
         }
+    }
+
+    public boolean isOwnedBy(UUID userId) {
+        return userId != null && userId.equals(this.ownerId);
     }
 }
