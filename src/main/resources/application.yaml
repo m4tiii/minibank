@@ -1,6 +1,9 @@
 spring:
   application:
     name: minibank
+  output:
+    ansi:
+      enabled: always
   datasource:
     url: jdbc:postgresql://localhost:5440/minibank
     username: minibank
@@ -14,3 +17,7 @@ spring:
 jwt:
   secret: ${JWT_SECRET:dev-only-super-secret-key-min-32-chars-long-123456}
   expiration-minutes: 15
+
+logging:
+  pattern:
+    console: "%clr(%d{HH:mm:ss.SSS}){faint} %clr(%5p) %clr([%12.12t]){faint} %clr(%-36.36logger{35}){cyan} %clr(:){faint} %m%n%wEx"
