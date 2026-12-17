@@ -31,7 +31,7 @@ class AccountControllerTest extends BaseIntegrationTest {
     public void shouldReturn100PageSize() throws Exception {
         Account account = save(anAccount());
         mockMvc.perform(get("/accounts/{id}/transactions", account.getId())
-                        .with(jwt())
+                        .with(jwtFor(defaultUser))
                         .param("page", "0")
                         .param("size", "500")
                         .accept(MediaType.APPLICATION_JSON))
@@ -44,7 +44,7 @@ class AccountControllerTest extends BaseIntegrationTest {
         UUID randomUuid = UUID.randomUUID();
 
         mockMvc.perform(get("/accounts/{id}/transactions", randomUuid)
-                        .with(jwt())
+                        .with(jwtFor(defaultUser))
                         .param("page", "0")
                         .param("size", "10")
                         .accept(MediaType.APPLICATION_JSON))
@@ -65,13 +65,14 @@ class AccountControllerTest extends BaseIntegrationTest {
                             accountFrom.getId(),
                             accountTo.getId(),
                             new BigDecimal(i + 1)),
-                    UUID.randomUUID()
+                    UUID.randomUUID(),
+                    defaultUser.getId()
             );
             Thread.sleep(100);
         }
 
         mockMvc.perform(get("/accounts/{id}/transactions", accountFrom.getId())
-                        .with(jwt())
+                        .with(jwtFor(defaultUser))
                         .param("page", "1")
                         .param("size", "10")
                         .accept(MediaType.APPLICATION_JSON))

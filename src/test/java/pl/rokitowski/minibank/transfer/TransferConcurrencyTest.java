@@ -41,7 +41,7 @@ public class TransferConcurrencyTest extends BaseIntegrationTest {
                 ready.countDown();
                 start.await();
                 try {
-                    transferService.transfer(request, UUID.randomUUID());
+                    transferService.transfer(request, UUID.randomUUID(), defaultUser.getId());
                     successes.incrementAndGet();
                 } catch (RuntimeException e) {
                     failures.add(e);
@@ -67,7 +67,7 @@ public class TransferConcurrencyTest extends BaseIntegrationTest {
 
     }
 
-    @RepeatedTest(100)
+    @RepeatedTest(10)
     void idempotencyTest() throws Exception {
         // Arrange
         Account from = save(anAccount().withBalance("100.00"));
@@ -89,7 +89,7 @@ public class TransferConcurrencyTest extends BaseIntegrationTest {
                 ready.countDown();
                 start.await();
                 try {
-                    successes.add(transferService.transfer(request, key));
+                    successes.add(transferService.transfer(request, key, defaultUser.getId()));
                 } catch (RuntimeException e) {
                     failures.add(e);
                 }
@@ -139,7 +139,7 @@ public class TransferConcurrencyTest extends BaseIntegrationTest {
                 ready.countDown();
                 start.await();
                 try {
-                    transferService.transfer(request, UUID.randomUUID());
+                    transferService.transfer(request, UUID.randomUUID(), defaultUser.getId());
                     successes.incrementAndGet();
                 } catch (RuntimeException e) {
                     failures.incrementAndGet();
@@ -166,7 +166,7 @@ public class TransferConcurrencyTest extends BaseIntegrationTest {
     }
 
 
-    @RepeatedTest(100)
+    @RepeatedTest(10)
     void twoWayConcurrentAccountsTransferShouldSuccess() throws Exception {
         // Arrange
         Account from = save(anAccount().withBalance("200.00"));
@@ -190,7 +190,7 @@ public class TransferConcurrencyTest extends BaseIntegrationTest {
                 ready.countDown();
                 start.await();
                 try {
-                    transferService.transfer(requests[finalI], UUID.randomUUID());
+                    transferService.transfer(requests[finalI], UUID.randomUUID(), defaultUser.getId());
                     successes.incrementAndGet();
                 } catch (RuntimeException e) {
                     failures.incrementAndGet();

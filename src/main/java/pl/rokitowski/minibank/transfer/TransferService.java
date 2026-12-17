@@ -20,7 +20,7 @@ public class TransferService {
     private final LedgerEntryRepository ledgerEntryRepository;
 
     @Transactional
-    public TransferResponse transfer(TransferRequest transferRequest, UUID idempotencyKey) {
+    public TransferResponse transfer(TransferRequest transferRequest, UUID idempotencyKey, UUID ownerId) {
 
         if (transferRequest.fromAccountId().equals(transferRequest.toAccountId())) {
             throw new SameAccountException(transferRequest.fromAccountId(), transferRequest.toAccountId());
@@ -28,12 +28,16 @@ public class TransferService {
         Account fromAccount;
         Account toAccount;
 
-        if(transferRequest.fromAccountId().compareTo(transferRequest.toAccountId()) > 0){
+        if (transferRequest.fromAccountId().compareTo(transferRequest.toAccountId()) > 0) {
             toAccount = accountRepository.findAccountById(transferRequest.toAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.toAccountId()));
             fromAccount = accountRepository.findAccountById(transferRequest.fromAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.fromAccountId()));
-        }else{
+        } else {
             fromAccount = accountRepository.findAccountById(transferRequest.fromAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.fromAccountId()));
             toAccount = accountRepository.findAccountById(transferRequest.toAccountId()).orElseThrow(() -> new AccountNotFoundException(transferRequest.toAccountId()));
+        }
+
+        if (!fromAccount.isOwnedBy(ownerId)) {
+            throw new AccountNotFoundException(fromAccount.getId());
         }
 
         TransferResponse t = getTransferResponse(transferRequest, idempotencyKey);
@@ -60,8 +64,8 @@ public class TransferService {
             Transfer t = existing.get();
             boolean samePayload =
                     t.getFromAccountId().equals(transferRequest.fromAccountId())
-                    && t.getToAccountId().equals(transferRequest.toAccountId())
-                    && t.getAmount().compareTo(transferRequest.amount()) == 0;
+                            && t.getToAccountId().equals(transferRequest.toAccountId())
+                            && t.getAmount().compareTo(transferRequest.amount()) == 0;
             if (!samePayload) {
                 throw new ExistingIdempotencyKeyException(idempotencyKey);
             }

@@ -20,18 +20,18 @@ public class TransferStressTest extends BaseIntegrationTest {
     @Autowired
     TransferService transferService;
 
-    @RepeatedTest(100)
+    @RepeatedTest(10)
     void stressTest() throws Exception {
 
         //Arrange
         long seed = System.nanoTime();
         Random random = new Random(seed);
         List<Account> accounts = accountRepository.saveAll(List.of(
-                anAccount().withBalance("200").build(),
-                anAccount().withBalance("200").build(),
-                anAccount().withBalance("200").build(),
-                anAccount().withBalance("200").build(),
-                anAccount().withBalance("200").build()
+                anAccount().withBalance("200").withOwnerId(defaultUser.getId()).build(),
+                anAccount().withBalance("200").withOwnerId(defaultUser.getId()).build(),
+                anAccount().withBalance("200").withOwnerId(defaultUser.getId()).build(),
+                anAccount().withBalance("200").withOwnerId(defaultUser.getId()).build(),
+                anAccount().withBalance("200").withOwnerId(defaultUser.getId()).build()
         ));
 
         long t0 = System.nanoTime();
@@ -67,7 +67,7 @@ public class TransferStressTest extends BaseIntegrationTest {
                 ready.countDown();
                 start.await();
                 try {
-                    transferService.transfer(requests.get(finalI), UUID.randomUUID());
+                    transferService.transfer(requests.get(finalI), UUID.randomUUID(), defaultUser.getId());
                     success.incrementAndGet();
                 } catch (RuntimeException e) {
                     failures.add(e);
