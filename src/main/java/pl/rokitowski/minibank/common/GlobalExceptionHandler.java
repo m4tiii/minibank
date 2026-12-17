@@ -14,6 +14,7 @@ import pl.rokitowski.minibank.account.AccountNotFoundException;
 import pl.rokitowski.minibank.account.InsufficientFundsException;
 import pl.rokitowski.minibank.account.InvalidAmountException;
 import pl.rokitowski.minibank.account.InvalidCurrencyException;
+import pl.rokitowski.minibank.auth.InvalidCredentialsException;
 import pl.rokitowski.minibank.transfer.DifferentCurrencyException;
 import pl.rokitowski.minibank.transfer.ExistingIdempotencyKeyException;
 import pl.rokitowski.minibank.transfer.SameAccountException;
@@ -106,5 +107,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ProblemDetail handleExistingEmail(EmailAlreadyExistsException e) {
         return problem(HttpStatus.CONFLICT, "User with this email already exists", ErrorCode.EMAIL_ALREADY_EXISTS);
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ProblemDetail handleInvalidCredentials(InvalidCredentialsException e){
+        return problem(HttpStatus.UNAUTHORIZED, "Wrong credentials", ErrorCode.INVALID_CREDENTIALS);
     }
 }
