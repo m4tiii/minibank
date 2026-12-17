@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static pl.rokitowski.minibank.AccountBuilder.anAccount;
@@ -30,11 +31,12 @@ class AccountControllerTest extends BaseIntegrationTest {
     public void shouldReturn100PageSize() throws Exception {
         Account account = save(anAccount());
         mockMvc.perform(get("/accounts/{id}/transactions", account.getId())
-                .param("page", "0")
-                .param("size", "500")
-                .accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.size").value(100));
+                        .with(jwt())
+                        .param("page", "0")
+                        .param("size", "500")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(100));
     }
 
     @Test
@@ -42,12 +44,13 @@ class AccountControllerTest extends BaseIntegrationTest {
         UUID randomUuid = UUID.randomUUID();
 
         mockMvc.perform(get("/accounts/{id}/transactions", randomUuid)
-                .param("page", "0")
-                .param("size", "10")
-                .accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.code").value(ErrorCode.ACCOUNT_NOT_FOUND.toString()))
-            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+                        .with(jwt())
+                        .param("page", "0")
+                        .param("size", "10")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value(ErrorCode.ACCOUNT_NOT_FOUND.toString()))
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
 
     }
 
@@ -61,17 +64,18 @@ class AccountControllerTest extends BaseIntegrationTest {
                     new TransferRequest(
                             accountFrom.getId(),
                             accountTo.getId(),
-                            new BigDecimal(i+1)),
+                            new BigDecimal(i + 1)),
                     UUID.randomUUID()
             );
             Thread.sleep(100);
         }
 
         mockMvc.perform(get("/accounts/{id}/transactions", accountFrom.getId())
-                .param("page", "1")
-                .param("size", "10")
-                .accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isOk())
+                        .with(jwt())
+                        .param("page", "1")
+                        .param("size", "10")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(25))
                 .andExpect(jsonPath("$.content", hasSize(10)))
                 .andExpect(jsonPath("$.totalPages").value(3))

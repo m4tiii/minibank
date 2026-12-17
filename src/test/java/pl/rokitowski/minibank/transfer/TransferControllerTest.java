@@ -15,6 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static pl.rokitowski.minibank.AccountBuilder.anAccount;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 
 class TransferControllerTest extends BaseIntegrationTest {
@@ -33,6 +34,7 @@ class TransferControllerTest extends BaseIntegrationTest {
                 """.formatted(UUID.randomUUID(), UUID.randomUUID());
 
         mockMvc.perform(post("/transfers")
+                        .with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest());
@@ -49,6 +51,7 @@ class TransferControllerTest extends BaseIntegrationTest {
                 """.formatted(UUID.randomUUID(), UUID.randomUUID());
 
         mockMvc.perform(post("/transfers")
+                        .with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Idempotency-Key", "abc")
                         .content(body))
@@ -66,6 +69,7 @@ class TransferControllerTest extends BaseIntegrationTest {
                 """.formatted(UUID.randomUUID(), UUID.randomUUID());
 
         mockMvc.perform(post("/transfers")
+                        .with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Idempotency-Key", "38d1c5e6-fb79-4c42-af34-2f4ff4d1794a")
                         .content(body))
@@ -88,6 +92,7 @@ class TransferControllerTest extends BaseIntegrationTest {
                 """.formatted(from.getId(), to.getId());
 
         mockMvc.perform(post("/transfers")
+                        .with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Idempotency-Key", "38d1c5e6-fb79-4c42-af34-2f4ff4d1794a")
                         .content(body))
@@ -125,12 +130,14 @@ class TransferControllerTest extends BaseIntegrationTest {
                 """.formatted(from.getId(), to.getId());
 
         mockMvc.perform(post("/transfers")
+                        .with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Idempotency-Key", key)
                         .content(body1))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/transfers")
+                        .with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Idempotency-Key", key)
                         .content(body2))
@@ -163,6 +170,7 @@ class TransferControllerTest extends BaseIntegrationTest {
 
 
         MvcResult first = mockMvc.perform(post("/transfers")
+                        .with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Idempotency-Key", key)
                         .content(body))
@@ -173,6 +181,7 @@ class TransferControllerTest extends BaseIntegrationTest {
         String firstId = JsonPath.read(firstJson, "$.transferId");
 
         MvcResult second = mockMvc.perform(post("/transfers")
+                        .with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .header("Idempotency-Key", key)
                         .content(body))
