@@ -22,11 +22,12 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(TransferController.class)
-@AutoConfigureMockMvc(addFilters = false)
+@AutoConfigureMockMvc
 class GlobalExceptionHandlerTest {
 
     @Autowired
@@ -38,6 +39,7 @@ class GlobalExceptionHandlerTest {
     private static final UUID FIRST_ACCOUNT_ID = UUID.randomUUID();
     private static final UUID SECOND_ACCOUNT_ID = UUID.randomUUID();
     private static final String KEY = UUID.randomUUID().toString();
+    private static final String USER_ID = UUID.randomUUID().toString();
 
     private static final String VALID_BODY = """
             {
@@ -57,9 +59,10 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void shouldReturn404WhenAccountNotFound() throws Exception{
-        when(transferService.transfer(any(), any())).thenThrow(new AccountNotFoundException(UUID.randomUUID()));
+        when(transferService.transfer(any(), any(), any())).thenThrow(new AccountNotFoundException(UUID.randomUUID()));
 
         mockMvc.perform(post("/transfers")
+                .with(jwt().jwt(j -> j.subject(USER_ID)))
                 .header("Idempotency-Key", KEY)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(VALID_BODY))
@@ -70,11 +73,12 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void shouldReturn409WhenVersionConflict() throws Exception{
-        when(transferService.transfer(any(), any())).thenThrow(
+        when(transferService.transfer(any(), any(), any())).thenThrow(
                 new ObjectOptimisticLockingFailureException(Account.class, UUID.randomUUID())
         );
 
         mockMvc.perform(post("/transfers")
+                .with(jwt().jwt(j -> j.subject(USER_ID)))
                 .header("Idempotency-Key", KEY)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(VALID_BODY))
@@ -85,11 +89,12 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void shouldReturn422WhenInsufficientFunds() throws Exception{
-        when(transferService.transfer(any(), any())).thenThrow(
+        when(transferService.transfer(any(), any(), any())).thenThrow(
                 new InsufficientFundsException(BigDecimal.ZERO, BigDecimal.TEN)
         );
 
         mockMvc.perform(post("/transfers")
+                .with(jwt().jwt(j -> j.subject(USER_ID)))
                         .header("Idempotency-Key", KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_BODY))
@@ -100,11 +105,12 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void shouldReturn500WhenUnexpectedError() throws Exception{
-        when(transferService.transfer(any(), any())).thenThrow(
+        when(transferService.transfer(any(), any(), any())).thenThrow(
                 new RuntimeException("SECRET_EXCEPTION")
         );
 
         mockMvc.perform(post("/transfers")
+                .with(jwt().jwt(j -> j.subject(USER_ID)))
                         .header("Idempotency-Key", KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_BODY))
@@ -116,11 +122,12 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void shouldReturn400WhenInvalidCurrency() throws Exception{
-        when(transferService.transfer(any(), any())).thenThrow(
+        when(transferService.transfer(any(), any(), any())).thenThrow(
                 new InvalidCurrencyException("XYZ")
         );
 
         mockMvc.perform(post("/transfers")
+                .with(jwt().jwt(j -> j.subject(USER_ID)))
                         .header("Idempotency-Key", KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_BODY))
@@ -133,6 +140,7 @@ class GlobalExceptionHandlerTest {
     void shouldReturn400WhenValidationFails() throws Exception{
 
         mockMvc.perform(post("/transfers")
+                .with(jwt().jwt(j -> j.subject(USER_ID)))
                         .header("Idempotency-Key", KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(INVALID_BODY))

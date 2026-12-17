@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -14,12 +15,12 @@ class AccountTest {
 
     @BeforeEach
     void setUp() {
-        account = new Account("PLN");
+        account = new Account("PLN", UUID.randomUUID());
     }
 
     @Test
     void rejectsUnknownCurrency(){
-        assertThrows(InvalidCurrencyException.class, () -> new Account("XYZ"));
+        assertThrows(InvalidCurrencyException.class, () -> new Account("XYZ", UUID.randomUUID()));
     }
 
     @Test

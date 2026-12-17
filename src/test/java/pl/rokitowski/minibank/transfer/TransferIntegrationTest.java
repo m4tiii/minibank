@@ -38,7 +38,7 @@ public class TransferIntegrationTest extends BaseIntegrationTest {
 
         // Act
         TransferRequest transferRequest = new TransferRequest(from.getId(), to.getId(), amount);
-        TransferResponse transferResponse = transferService.transfer(transferRequest, UUID.randomUUID());
+        TransferResponse transferResponse = transferService.transfer(transferRequest, UUID.randomUUID(), defaultUser.getId());
 
         // Assert
         Account fromReloaded = accountRepository.findById(from.getId()).orElseThrow();
@@ -72,7 +72,7 @@ public class TransferIntegrationTest extends BaseIntegrationTest {
         TransferRequest request = new TransferRequest(from.getId(), to.getId(), new BigDecimal("70.00"));
 
         // Act & Assert
-        assertThrows(InsufficientFundsException.class, () -> transferService.transfer(request, UUID.randomUUID()));
+        assertThrows(InsufficientFundsException.class, () -> transferService.transfer(request, UUID.randomUUID(), defaultUser.getId()));
 
         assertBalancesAndNoTransactions(from.getId(), "60.00", to.getId(), "0.00");
     }
@@ -84,7 +84,7 @@ public class TransferIntegrationTest extends BaseIntegrationTest {
         TransferRequest request = new TransferRequest(account.getId(), account.getId(), new BigDecimal("25.00"));
 
         // Act & Assert
-        assertThrows(SameAccountException.class, () -> transferService.transfer(request, UUID.randomUUID()));
+        assertThrows(SameAccountException.class, () -> transferService.transfer(request, UUID.randomUUID(), defaultUser.getId()));
 
         Account reloaded = accountRepository.findById(account.getId()).orElseThrow();
         assertThat(reloaded.getBalance()).isEqualByComparingTo("100.00");
@@ -100,7 +100,7 @@ public class TransferIntegrationTest extends BaseIntegrationTest {
         TransferRequest request = new TransferRequest(missingId, to.getId(), new BigDecimal("20.00"));
 
         // Act & Assert
-        assertThrows(AccountNotFoundException.class, () -> transferService.transfer(request, UUID.randomUUID()));
+        assertThrows(AccountNotFoundException.class, () -> transferService.transfer(request, UUID.randomUUID(), defaultUser.getId()));
 
         Account toReloaded = accountRepository.findById(to.getId()).orElseThrow();
         assertThat(toReloaded.getBalance()).isEqualByComparingTo("50.00");
@@ -116,7 +116,7 @@ public class TransferIntegrationTest extends BaseIntegrationTest {
         TransferRequest request = new TransferRequest(from.getId(), missingId, new BigDecimal("20.00"));
 
         // Act & Assert
-        assertThrows(AccountNotFoundException.class, () -> transferService.transfer(request, UUID.randomUUID()));
+        assertThrows(AccountNotFoundException.class, () -> transferService.transfer(request, UUID.randomUUID(), defaultUser.getId()));
 
         Account fromReloaded = accountRepository.findById(from.getId()).orElseThrow();
         assertThat(fromReloaded.getBalance()).isEqualByComparingTo("100.00");
@@ -132,7 +132,7 @@ public class TransferIntegrationTest extends BaseIntegrationTest {
         TransferRequest request = new TransferRequest(from.getId(), to.getId(), new BigDecimal("25.00"));
 
         // Act & Assert
-        assertThrows(DifferentCurrencyException.class, () -> transferService.transfer(request, UUID.randomUUID()));
+        assertThrows(DifferentCurrencyException.class, () -> transferService.transfer(request, UUID.randomUUID(), defaultUser.getId()));
 
         assertBalancesAndNoTransactions(from.getId(), "100.00", to.getId(), "10.00");
     }
@@ -146,7 +146,7 @@ public class TransferIntegrationTest extends BaseIntegrationTest {
         TransferRequest request = new TransferRequest(from.getId(), to.getId(), new BigDecimal(invalidAmount));
 
         // Act & Assert
-        assertThrows(InvalidAmountException.class, () -> transferService.transfer(request, UUID.randomUUID()));
+        assertThrows(InvalidAmountException.class, () -> transferService.transfer(request, UUID.randomUUID(), defaultUser.getId()));
 
         assertBalancesAndNoTransactions(from.getId(), "100.00", to.getId(), "10.00");
     }
@@ -161,7 +161,7 @@ public class TransferIntegrationTest extends BaseIntegrationTest {
         // Act & Assert
         doThrow(new RuntimeException("boom")).when(ledgerEntryRepository).save(any(LedgerEntry.class));
 
-        assertThatThrownBy(() -> transferService.transfer(request, UUID.randomUUID()))
+        assertThatThrownBy(() -> transferService.transfer(request, UUID.randomUUID(), defaultUser.getId()))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("boom");
 
